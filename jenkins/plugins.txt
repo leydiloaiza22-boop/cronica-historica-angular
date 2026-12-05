@@ -1,5 +1,6 @@
 # Plugins que se instalan en la imagen de Jenkins (jenkins-plugin-cli)
 configuration-as-code
+job-dsl
 git
 github
 workflow-aggregator
