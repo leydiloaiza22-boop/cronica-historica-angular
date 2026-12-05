@@ -24,7 +24,7 @@ docker ps
 
 - Sitio: **http://localhost:8080**
 - API: **http://localhost:8080/api/status** (a través de Nginx) o http://localhost:3000/api/status (directo)
-- Usuario de prueba: `demo@cronica.com` / `Cronica2026`
+- Usuario de prueba: `demo@cronica.com` con la contraseña que definió en `DEMO_PASSWORD` (archivo `.env`)
 
 Guía completa, explicación de cada archivo y pruebas de comunicación entre contenedores:
 **[docs/ENTREGA-1-DOCKER.md](docs/ENTREGA-1-DOCKER.md)**
