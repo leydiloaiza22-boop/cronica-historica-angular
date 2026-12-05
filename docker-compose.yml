@@ -17,6 +17,8 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       target: production                # etapa final (sin pytest)
+      labels:
+        org.opencontainers.image.source: https://github.com/leydiloaiza22-boop/cronica-historica-angular
     image: cronica-historica-backend:1.0
     container_name: cronica-backend
     env_file:
@@ -37,6 +39,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      labels:                           # enlaza el paquete de ghcr.io con el repositorio
+        org.opencontainers.image.source: https://github.com/leydiloaiza22-boop/cronica-historica-angular
     image: cronica-historica-frontend:1.0
     container_name: cronica-frontend
     ports:
