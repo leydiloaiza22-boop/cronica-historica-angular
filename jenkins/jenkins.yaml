@@ -1,7 +1,8 @@
 # =========================================================
 # Jenkins Configuration as Code (JCasC) - Crónica Histórica
 # Jenkins arranca listo, sin asistente de instalación:
-#   usuario administrador, mensaje, ejecutores y CREDENCIALES.
+#   usuario administrador, mensaje, ejecutores, CREDENCIALES
+#   y el JOB del pipeline (plugin Job DSL).
 # Los valores secretos NO están aquí: llegan como variables de
 # entorno desde jenkins/.env (que no se sube a GitHub).
 # =========================================================
@@ -42,3 +43,32 @@ credentials:
 unclassified:
   location:
     url: "http://localhost:8090/"
+
+# ---------- Job del pipeline (Job DSL) ----------
+# Se crea solo al arrancar Jenkins: ya no hay que hacerlo a mano con
+# "Nueva tarea". Poll SCM queda activo desde el inicio (antes solo se
+# activaba después del primer build manual).
+jobs:
+  - script: >
+      pipelineJob('cronica-historica') {
+        description('Pipeline de Crónica Histórica: Test -> Build -> Integración -> Trivy')
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM { scmpoll_spec('H/2 * * * *') }
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('https://github.com/leydiloaiza22-boop/cronica-historica-angular.git') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+      }
