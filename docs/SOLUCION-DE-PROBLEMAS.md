@@ -10,6 +10,7 @@ Problemas que el grupo encontró durante las tres entregas, con su causa, la sol
 | 4 | Aviso de Node.js 20 obsoleto en `actions/upload-artifact@v4` | 3 | GitHub Actions |
 | 5 | Codeship cerrado y Travis CI sin plan gratuito | 3 | Servicios en la nube |
 | 6 | `exec format error` y disco lleno en el equipo que ejecuta Jenkins | 3 | Docker Desktop |
+| 7 | `npm ci` se queda sin red en el build de Jenkins (`ETIMEDOUT`) | 3 | Jenkins |
 
 ---
 
@@ -60,6 +61,14 @@ Problemas que el grupo encontró durante las tres entregas, con su causa, la sol
 - **Solución:** 1) liberar espacio en `C:` desactivando la hibernación (`powercfg /h off` como administrador borra `hiberfil.sys`, 7,7 GB); 2) mover el disco de Docker a la unidad `A:` (*Settings → Resources → Advanced → Disk image location*), lo que liberó otros 5 GB; 3) reconstruir sin caché (`docker compose build --pull --no-cache`). Después: 8/8 verificaciones de integración y el primer build de Jenkins en verde.
 - **Prevención:** verificar el espacio libre antes de instalar Jenkins (la guía de la Entrega 2 pide 10 GB como mínimo y 20 GB recomendados) y revisar `docker system df`. Cuando un error ocurre en un solo equipo y no en CI, sospechar primero del entorno local. Es una ventaja de los servicios en la nube: cada build empieza en una máquina limpia.
 - **Evidencia:** salida de consola guardada (`exec format error`, `read-only file system`, espacio libre de `C:` antes y después) y build #1 de Jenkins en verde.
+
+## 7. `npm ci` se queda sin red en el build de Jenkins
+
+- **Síntoma:** con el commit de demostración, Jenkins se quedó en la etapa *Build*. El build #8 se canceló por el límite de 30 minutos del `Jenkinsfile` (*Timeout has been exceeded*) y el #9 falló después de 19 minutos en `RUN npm ci` con `npm error network read ETIMEDOUT`. GitHub Actions y CircleCI pasaron en verde con el mismo commit.
+- **Causa:** un corte de red temporal mientras Docker-in-Docker descargaba los paquetes de npm del frontend. El daemon de Jenkins no conserva caché de build entre ejecuciones (`docker system df` muestra *Build Cache 0B*), así que cada build vuelve a descargar todos los paquetes y depende de la red del equipo.
+- **Solución:** comprobar la conexión desde el contenedor (`wget https://registry.npmjs.org/...` respondió en 1,6 s) y relanzar el build: el #10 quedó en verde en 20 minutos.
+- **Prevención:** reintentos en npm (`npm ci --fetch-retries=5 --fetch-timeout=60000` o un `.npmrc`), conservar la caché de build de Docker entre ejecuciones o usar un mirror de npm; y un límite de tiempo por etapa para que el fallo se vea antes.
+- **Evidencia:** builds #8 (ABORTED) y #9 (FAILURE, `ETIMEDOUT`) del job `cronica-historica` en Jenkins, y el #10 en verde.
 
 ## Otros errores comunes al configurar CircleCI y GitHub Container Registry
 
