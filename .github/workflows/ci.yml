@@ -3,7 +3,9 @@
 # Mismo flujo que el Jenkinsfile, en dos jobs:
 #   pruebas : ruff + pytest del backend (con reporte JUnit)
 #   imagen  : build de las dos imágenes, prueba de humo e
-#             integración (compose) y escaneo con Trivy
+#             integración (compose), escaneo con Trivy y, en cada
+#             push a main o tag vX.Y.Z, publicación de las imágenes
+#             en GitHub Container Registry (ghcr.io)
 # El job "imagen" solo corre si "pruebas" pasa: el código con
 # errores nunca llega a convertirse en imagen.
 # Las claves vienen de los SECRETOS del repositorio
@@ -14,6 +16,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -57,6 +60,9 @@ jobs:
     needs: pruebas
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write        # para publicar en ghcr.io con el GITHUB_TOKEN
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -85,6 +91,13 @@ jobs:
 
       - name: Escaneo de seguridad (Trivy)
         run: bash ci/escaneo-seguridad.sh
+
+      - name: Publicar en GitHub Container Registry
+        # Solo en push (main o tag): los pull requests prueban pero no publican
+        if: github.event_name == 'push'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ci/publicar-imagenes.sh
 
       - name: Guardar reportes
         if: always()
