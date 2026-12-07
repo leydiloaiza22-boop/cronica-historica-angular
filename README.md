@@ -1,6 +1,8 @@
 # Crónica Histórica
 
-Revista digital de memoria, historia y patrimonio, hecha en **Angular 20**, con una **API REST en Flask** y despliegue en **dos contenedores Docker**, integrada con **Jenkins** y **GitHub Actions**.
+[![CI](https://github.com/leydiloaiza22-boop/cronica-historica-angular/actions/workflows/ci.yml/badge.svg)](https://github.com/leydiloaiza22-boop/cronica-historica-angular/actions/workflows/ci.yml) [![CircleCI](https://dl.circleci.com/status-badge/img/gh/leydiloaiza22-boop/cronica-historica-angular/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/leydiloaiza22-boop/cronica-historica-angular/tree/main) ![Versión](https://img.shields.io/badge/versi%C3%B3n-3.0.0-blue)
+
+Revista digital de memoria, historia y patrimonio, hecha en **Angular 20**, con una **API REST en Flask** y despliegue en **dos contenedores Docker**, integrada con **Jenkins**, **CircleCI** y **GitHub Actions**, que publica las imágenes en **GitHub Container Registry**.
 
 **Grupo de trabajo 12 – Énfasis Profesional I (Integración Continua), Politécnico Grancolombiano**
 
@@ -55,6 +57,8 @@ Abrir http://localhost:4200 (las peticiones a `/api` se reenvían a `http://loca
 | `docker-compose.yml` | Servicios `frontend` y `backend`, red `red-cronica`, volumen de datos |
 | `Jenkinsfile` | Pipeline: Checkout → Test (ruff + pytest en contenedor efímero) → Build → prueba de humo e integración → Trivy → post |
 | `jenkins/` | Jenkins en Docker (`jenkins/jenkins:lts-jdk21` + Docker-in-Docker) configurado como código (JCasC) |
-| `ci/` | Scripts que usan Jenkins y GitHub Actions |
-| `.github/workflows/ci.yml` | Pipeline equivalente en GitHub Actions |
-| `docs/` | Guías de cada entrega |
+| `ci/` | Scripts que usan Jenkins, CircleCI y GitHub Actions |
+| `.github/workflows/ci.yml` | Pipeline equivalente en GitHub Actions; publica las imágenes en ghcr.io |
+| `.circleci/config.yml` | Pipeline equivalente en CircleCI |
+| `CHANGELOG.md` | Historial de versiones (versionado semántico) |
+| `docs/` | Guías de cada entrega ([final](docs/ENTREGA-3-NUBE.md)) y [solución de problemas](docs/SOLUCION-DE-PROBLEMAS.md) |
