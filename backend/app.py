@@ -41,6 +41,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
+# Versión de la API (versionado semántico, ver CHANGELOG.md)
+VERSION = "3.0.0"
+
 
 def cargar_env_local():
     """Solo para desarrollo local: lee ../.env y ./.env sin pisar variables ya definidas."""
@@ -244,6 +247,7 @@ def estado():
     return jsonify({
         "estado": "ok",
         "servicio": "backend",
+        "version": VERSION,
         "contenedor": socket.gethostname(),
         "hora": ahora(),
         "base_datos": {

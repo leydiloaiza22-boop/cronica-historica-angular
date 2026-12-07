@@ -25,6 +25,14 @@ def test_status_responde_ok(cliente):
     assert datos["base_datos"]["motor"] == "SQLite"
 
 
+def test_status_informa_la_version(cliente):
+    datos = cliente.get("/api/status").get_json()
+
+    partes = datos["version"].split(".")
+    assert len(partes) == 3
+    assert all(parte.isdigit() for parte in partes)
+
+
 def test_cronicas_iniciales_cargadas(cliente):
     respuesta = cliente.get("/api/cronicas")
     cronicas = respuesta.get_json()
